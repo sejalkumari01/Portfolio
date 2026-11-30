@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 const SKILLS = [
   {
     num: '01',
-    title: 'Power BI & BI',
+    title: 'Power BI &',
     desc: 'Dashboards and reporting that make the numbers easy to act on.',
     icon: <path d="M6 42h36M10 42V26h7v16M21 42V14h7v28M32 42V20h7v22" />,
     chips: [
