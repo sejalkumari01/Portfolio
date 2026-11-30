@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const SKILLS = [
   {
@@ -71,10 +71,56 @@ const SKILLS = [
 
 export default function Skills() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [revealed, setRevealed] = useState(() => new Set());
+  const rowRefs = useRef([]);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        const newlyVisible = [];
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.dataset.idx);
+            if (!Number.isNaN(idx)) newlyVisible.push(idx);
+          }
+        });
+        if (newlyVisible.length > 0) {
+          setRevealed((prev) => {
+            const next = new Set(prev);
+            let changed = false;
+            newlyVisible.forEach((idx) => {
+              if (!next.has(idx)) {
+                next.add(idx);
+                changed = true;
+              }
+            });
+            return changed ? next : prev;
+          });
+        }
+      },
+      { threshold: 0.12 }
+    );
+
+    rowRefs.current.forEach((el) => {
+      if (el) io.observe(el);
+    });
+
+    return () => io.disconnect();
+  }, []);
+
+  const activateRow = (idx) => {
+    setActiveIndex(idx);
+    setRevealed((prev) => {
+      if (prev.has(idx)) return prev;
+      const next = new Set(prev);
+      next.add(idx);
+      return next;
+    });
+  };
 
   const handleMouseEnter = (idx) => {
     if (window.matchMedia('(hover:hover)').matches) {
-      setActiveIndex(idx);
+      activateRow(idx);
     }
   };
 
@@ -101,18 +147,23 @@ export default function Skills() {
         <div className="skl" id="deck">
           {SKILLS.map((skill, idx) => {
             const isOn = activeIndex === idx;
+            const isIn = revealed.has(idx);
             return (
               <article
                 key={skill.num}
-                className={`skr rv${isOn ? ' on' : ''}`}
+                ref={(el) => {
+                  rowRefs.current[idx] = el;
+                }}
+                data-idx={idx}
+                className={`skr rv${isOn ? ' on' : ''}${isIn ? ' in' : ''}`}
                 tabIndex={0}
                 role="button"
                 aria-expanded={isOn}
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => activateRow(idx)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setActiveIndex(idx);
+                    activateRow(idx);
                   }
                 }}
                 onMouseEnter={() => handleMouseEnter(idx)}
