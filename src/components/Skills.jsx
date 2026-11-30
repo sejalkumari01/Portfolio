@@ -118,6 +118,16 @@ export default function Skills() {
     });
   };
 
+  const toggleRow = (idx) => {
+    setActiveIndex((prev) => (prev === idx ? null : idx));
+    setRevealed((prev) => {
+      if (prev.has(idx)) return prev;
+      const next = new Set(prev);
+      next.add(idx);
+      return next;
+    });
+  };
+
   const handleMouseEnter = (idx) => {
     if (window.matchMedia('(hover:hover)').matches) {
       activateRow(idx);
@@ -159,11 +169,11 @@ export default function Skills() {
                 tabIndex={0}
                 role="button"
                 aria-expanded={isOn}
-                onClick={() => activateRow(idx)}
+                onClick={() => toggleRow(idx)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    activateRow(idx);
+                    toggleRow(idx);
                   }
                 }}
                 onMouseEnter={() => handleMouseEnter(idx)}
